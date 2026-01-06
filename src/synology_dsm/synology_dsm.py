@@ -33,6 +33,7 @@ from .api.dsm.information import SynoDSMInformation
 from .api.dsm.network import SynoDSMNetwork
 from .api.file_station import SynoFileStation
 from .api.photos import SynoPhotos
+from .api.calendar import SynoCalendars
 from .api.storage.storage import SynoStorage
 from .api.surveillance_station import SynoSurveillanceStation
 from .api.virtual_machine_manager import SynoVirtualMachineManager
@@ -108,6 +109,7 @@ class SynologyDSM:
         self._information: SynoDSMInformation | None = None
         self._network: SynoDSMNetwork | None = None
         self._photos: SynoPhotos | None = None
+        self._calendar: SynoCalendars | None = None
         self._security: SynoCoreSecurity | None = None
         self._share: SynoCoreShare | None = None
         self._storage: SynoStorage | None = None
@@ -540,6 +542,9 @@ class SynologyDSM:
             if api == SynoDownloadStation.API_KEY:
                 self._download = None
                 return True
+            if api == SynoCalendars.API_KEY:
+                self._calendar = None
+                return True
             if api == SynoPhotos.API_KEY:
                 self._photos = None
                 return True
@@ -575,6 +580,9 @@ class SynologyDSM:
             return True
         if isinstance(api, SynoDownloadStation):
             self._download = None
+            return True
+        if isinstance(api, SynoCalendars):
+            self._calendar = None
             return True
         if isinstance(api, SynoPhotos):
             self._photos = None
@@ -625,6 +633,13 @@ class SynologyDSM:
             self._network = SynoDSMNetwork(self)
         return self._network
 
+    @property
+    def calendar(self) -> SynoCalendars:
+        """Gets NAS Calendar entries"""
+        if not self._calendar:
+            self._calendar = SynoCalendars(self)
+        return self._calendar
+    
     @property
     def photos(self) -> SynoPhotos:
         """Gets NAS photos."""
